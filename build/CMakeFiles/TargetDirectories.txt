@@ -1,0 +1,8 @@
+/home/stu/webserver/build/CMakeFiles/rebuild_cache.dir
+/home/stu/webserver/build/CMakeFiles/edit_cache.dir
+/home/stu/webserver/build/webserver/CMakeFiles/rebuild_cache.dir
+/home/stu/webserver/build/webserver/CMakeFiles/edit_cache.dir
+/home/stu/webserver/build/webserver/CMakeFiles/Server.dir
+/home/stu/webserver/build/test_presure/CMakeFiles/edit_cache.dir
+/home/stu/webserver/build/test_presure/CMakeFiles/rebuild_cache.dir
+/home/stu/webserver/build/test_presure/CMakeFiles/webbench.dir
