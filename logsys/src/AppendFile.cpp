@@ -23,10 +23,10 @@ namespace tulun
           buffer_{new char[FILE_BUFF_SIZE]},
           writenBytes_{0}
     {
-        fp_ = fopen(filename.c_str(), "a"); // "w";
+        fp_ = fopen(filename.c_str(), "a"); // "w";//表示以追加模式打开文件，新写入的数据会添加到文件末尾；若文件不存在则创建。
         // 4k
         assert(fp_ != nullptr);
-        setbuffer(fp_, buffer_.get(), FILE_BUFF_SIZE);
+        setbuffer(fp_, buffer_.get(), FILE_BUFF_SIZE);//目标文件指针fp_,缓冲区地址，缓冲区大小
     }
     AppendFile::~AppendFile()
     {
@@ -41,7 +41,7 @@ namespace tulun
     void AppendFile::append(const char *msg, const size_t len)
     {
         size_t n = write(msg, len); // len 1000
-        size_t remain = len - n;
+        size_t remain = len - n;//剩余未写入的字节数
         while (remain > 0)
         {
             size_t x = write(msg + n, remain);

@@ -160,7 +160,7 @@ namespace tulun
         bytes_to_send = 0;
         bytes_have_send = 0;
         m_check_state = CHECK_STATE_REQUESTLINE;
-        m_linger = false;
+        m_linger = false;//关闭优雅关闭
         m_method = GET;
         m_url = 0;
         m_version = 0;
@@ -308,8 +308,8 @@ namespace tulun
 
         LOG_INFO << "m_method: " << m_method << " " << getMethod(m_method);
 
-        m_url += strspn(m_url, " \t");
-        m_version = strpbrk(m_url, " \t");
+        m_url += strspn(m_url, " \t");//检索匹配连续的\t
+        m_version = strpbrk(m_url, " \t");//查找从m_url开始后第一个\t的位置
         LOG_INFO << "m_version : " << m_version;
         if (nullptr == m_version)
         {
@@ -317,7 +317,7 @@ namespace tulun
         }
 
         *m_version++ = '\0';
-        m_version += strspn(m_version, " \t");
+        m_version += strspn(m_version, " \t");//可能不止一个\t，GET https://www.baidu.com/ HTTP/1.1
         LOG_INFO << "m_version: " << m_version;
         if (strcasecmp(m_version, "HTTP/1.1") != 0)
         {
@@ -586,13 +586,13 @@ namespace tulun
         else
             strncpy(m_real_file + len, m_url, FILENAME_LEN - len - 1);
 
-        if (stat(m_real_file, &m_file_stat) < 0)
-            return NO_RESOURCE;
+        if (stat(m_real_file, &m_file_stat) < 0)//若 stat 调用失败（返回值 <0），说明文件不存在
+            return NO_RESOURCE;//获取 m_real_file 对应的文件元信息（如是否存在、类型、权限等），存入 m_file_stat 结构体
 
-        if (!(m_file_stat.st_mode & S_IROTH))
+        if (!(m_file_stat.st_mode & S_IROTH))//检查文件是否允许其他用户读取
             return FORBIDDEN_REQUEST;
 
-        if (S_ISDIR(m_file_stat.st_mode))
+        if (S_ISDIR(m_file_stat.st_mode))//用于判断文件是否为目录
             return BAD_REQUEST;
 
         LOG_INFO<<" int fd = open(m_real_file, O_RDONLY): "<<m_real_file;
@@ -604,7 +604,7 @@ namespace tulun
         LOG_TRACE<<" end: ";
         return FILE_REQUEST;
     }
-    void http_conn::unmap()
+    void http_conn::unmap()//释放通过 mmap 建立的内存映射关系，避免资源泄漏
     {
         if (m_file_address)
         {

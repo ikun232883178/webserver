@@ -21,7 +21,7 @@ using namespace std;
 namespace tulun
 {
     static const int SLEN = 128;
-    static const int FILENAME_LEN = 256;
+    static const int FILENAME_LEN = 256;//用于存储客户端请求的本地文件完整路径
     static const int READ_BUFFER_SIZE = 1024 * 2;
     static const int WRITE_BUFFER_SIZE = 1024;
 
@@ -103,15 +103,15 @@ namespace tulun
             return strcode;
         }
 
-        enum LINE_STATUS //  线路状态
+        enum LINE_STATUS //行解析的状态
         {
             LINE_OK = 0,
             LINE_BAD, // 坏的
-            LINE_OPEN // 打开
+            LINE_OPEN // 当前读取的缓冲区数据不完整
         };
 
     private:
-        int m_sockfd;
+        int m_sockfd;//存储当前 HTTP 连接对应的套接字文件描述符，用于与客户端进行数据读写操作。
         struct sockaddr_in m_address;
         char m_read_buf[READ_BUFFER_SIZE];
         int m_read_idx;
@@ -124,14 +124,14 @@ namespace tulun
 
         enum METHOD m_method;
         char m_real_file[FILENAME_LEN];
-        char *m_url;
-        char *m_version;
-        char *m_host;
-        int m_content_length; // 链路长度
-        bool m_linger;
-        char *m_file_address;
-        struct stat m_file_stat;
-        struct iovec m_iv[2];
+        char *m_url;//指向请求行中解析出的 URL 字符串（如 /index.html）
+        char *m_version;//Http 版本
+        char *m_host;//服务器域名和端口
+        int m_content_length; //记录请求体的长度（从 Content-Length 头字段获取），用于判断请求体是否完整接收。
+        bool m_linger;//优雅关闭
+        char *m_file_address;//过 mmap 映射到内存的本地文件地址，用于高效读取文件内容并发送给客户端。
+        struct stat m_file_stat;//存储请求文件的状态信息
+        struct iovec m_iv[2];//
         int m_iv_count;
 
         int cgi;             // 是否启用的POST
@@ -141,8 +141,8 @@ namespace tulun
         char * doc_root; 
 
         std::map<std::string, std::string> m_users;
-        int m_TRIGMode;
-        int m_close_log;
+        int m_TRIGMode;//记录连接的触发模式（LT 或 ET），用于控制 epoll 事件的处理方式。
+        int m_close_log;//标记是否关闭日志输出（0 表示开启，1 表示关闭）。
 
         char sql_user[SLEN];
         char sql_passwd[SLEN];
@@ -183,8 +183,8 @@ namespace tulun
         bool write();
         struct sockaddr_in *get_address() { return &m_address; }
         void initmysql_result(tulun::connection_pool *connpool);
-        int timer_flag;
-        int improv;
+        int timer_flag;//标记当前连接是否需要被定时器处理（如超时关闭）
+        int improv;//标记连接是否已被处理（改善 / 优化状态），通常用于避免重复处理或确认处理完成。
     };
 } // namespace tulun
 
